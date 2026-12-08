@@ -1,6 +1,6 @@
 # Focus
 
-A small task list built with React and Vite. Tasks stay in the browser with `localStorage`.
+A small task list built with React, TypeScript, and Vite. Tasks stay in the browser with `localStorage`.
 
 ## Scripts
 

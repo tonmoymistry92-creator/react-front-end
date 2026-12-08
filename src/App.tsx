@@ -1,26 +1,35 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import './App.css'
 
 const STORAGE_KEY = 'focus-tasks'
-const FILTERS = [
+
+type FilterId = 'open' | 'done' | 'all'
+
+type Task = {
+  id: string
+  title: string
+  done: boolean
+}
+
+const FILTERS: { id: FilterId; label: string }[] = [
   { id: 'open', label: 'Open' },
   { id: 'done', label: 'Done' },
   { id: 'all', label: 'All' },
 ]
 
-function loadTasks() {
+function loadTasks(): Task[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    return saved ? JSON.parse(saved) : []
+    return saved ? (JSON.parse(saved) as Task[]) : []
   } catch {
     return []
   }
 }
 
 function App() {
-  const [tasks, setTasks] = useState(loadTasks)
+  const [tasks, setTasks] = useState<Task[]>(loadTasks)
   const [draft, setDraft] = useState('')
-  const [filter, setFilter] = useState('open')
+  const [filter, setFilter] = useState<FilterId>('open')
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
@@ -34,7 +43,7 @@ function App() {
 
   const openCount = tasks.filter((task) => !task.done).length
 
-  function addTask(event) {
+  function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const title = draft.trim()
     if (!title) return
@@ -47,7 +56,7 @@ function App() {
     setFilter('open')
   }
 
-  function toggleTask(id) {
+  function toggleTask(id: string) {
     setTasks((current) =>
       current.map((task) =>
         task.id === id ? { ...task, done: !task.done } : task,
@@ -55,7 +64,7 @@ function App() {
     )
   }
 
-  function removeTask(id) {
+  function removeTask(id: string) {
     setTasks((current) => current.filter((task) => task.id !== id))
   }
 
